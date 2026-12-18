@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajan planlayıcı · Vibe Coding V5</title>
+<link rel="stylesheet" href="plan.css"><style>nav{flex-wrap:wrap}@media(max-width:600px){nav{gap:8px}nav a{padding:2px}header .wrap{padding-bottom:8px}}</style>
+</head>
+<body>
+<header><div class="wrap">
+<strong><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 25L11 11L19 25L27 11L33 21M3 31H33" stroke="currentColor" stroke-width="3" fill="none"/></svg> Vibe Coding <small>V5</small></strong>
+<nav><a href="../index.html">❮ Ana sayfa</a><a aria-current="page" href="index.html">Ajan planlayıcı</a><a href="../sim/index.html" target="_blank" rel="noopener">IDE simülatörü ↗</a><a href="../avi/index.html" target="_blank" rel="noopener">Hata avı ↗</a></nav>
+<button id="screen">Tam ekran</button>
+</div></header>
+<main class="wrap">
+<div class="heading"><div>
+<div class="tag">SELÇUK ÜNİVERSİTESİ &nbsp; / &nbsp; MAKİNE MÜHENDİSLİĞİ &nbsp; / &nbsp; HAFTA 13</div>
+<h1>Ajan planlayıcı</h1>
+<p>Isı iletimi projesini süre, bütçe ve risk sınırları içinde tamamlayın.</p>
+</div>
+<label>Görev seçin<select id="mission"><option>Ders bitmeden teslim</option><option>Kısıtlı bütçe</option><option>Kritik veri incelemesi</option></select></label></div>
+<div class="layout">
+<section>
+<h2>Takım ayarları</h2>
+<label>Ana model<select id="model"><option>Ekonomik</option><option selected>Gelişmiş</option></select></label>
+<fieldset><legend>Düşünme düzeyi</legend>
+<div class="group"><button data-depth="0">Hızlı</button><button data-depth="1">Dengeli</button><button data-depth="2">Derin</button></div></fieldset>
+<fieldset><legend>Alt ajan sayısı</legend>
+<div class="group"><button data-count="0">0</button><button data-count="1">1</button><button data-count="2">2</button><button data-count="3">3</button></div></fieldset>
+<p class="hint">Alt ajanlar ekonomik modeli kullanır. Ana ajan iş dağıtır ve sonuçları denetler.</p>
+<label>İzin politikası<select id="policy"><option>Her adımda sor</option><option selected>Riskli işlemlerde sor</option><option>Her şeye izin ver</option></select></label>
+<div id="risk"></div>
+</section>
+<div class="right">
+<section>
+<div class="line"><h2>Planın sonucu</h2><b id="status" role="status"></b></div>
+<div id="stats"></div>
+<div class="line"><h3>İş akışı</h3><span id="rate"></span></div>
+<div id="chart"></div>
+<div class="legend"><i></i>Planlama<i></i>Uygulama<i></i>Kontrol ve onay</div>
+<p id="tip"></p>
+</section>
+<section>
+<div class="line"><h2>Plan karşılaştırması</h2><button id="pin">Planı sabitle</button></div>
+<div id="comparison" aria-live="polite"></div>
+</section>
+</div>
+</div>
+<details><summary>Hesaplar nasıl yapılıyor?</summary>
+<p>Bu çevrimdışı oyun varsayımsal değerler kullanır. Gerçek fiyat, süre veya hata olasılığı tahmini sunmaz. Her görev için en az bir kontrol gerekir.</p>
+<p>Ekonomik model dakikada 1.000 token, gelişmiş model 1.250 token işler. Bin token sırasıyla 0,01 ve 0,04 USD tutar. Planlama 1.000, kod işleri toplam 9.000, son kontrol 1.000 token gerektirir. Alt ajan başına 500 token görev aktarımı ve 500 token birleştirme eklenir.</p>
+<p>Hızlı, dengeli ve derin düşünme ana ajanın token sayısını sırasıyla 1, 1,5 ve 2 ile çarpar. Ek kontrol puanı gelişmiş model için 1, dengeli için 1, derin için 2’dir. Bu puan oyun kuralıdır. Gerçek doğruluk için test çalıştırın.</p>
+<p>İzinler sırasıyla 3, 1 veya 0 dakika ekler. Risk hesabı deney verisinin yanlışlıkla üzerine yazılması için olasılık × 100 etki puanıdır. Her şeye izin vermek yalnızca simülasyonda denenebilir. Proje kuralları veri değişikliği için onay gerektirir. Ortalama hız toplam token / toplam süredir. Sınırlar yuvarlamadan önce uygulanır.</p>
+</details>
+<footer><span>Çevrimdışı simülasyon · Tüm tutarlar temsilidir.</span><button id="print">Yazdır / PDF</button><button class="primary" id="save">Devir notunu indir ↓</button></footer>
+</main>
+<script src="engine.js"></script><script src="plan.js"></script>
+</body></html>

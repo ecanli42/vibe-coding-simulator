@@ -1,0 +1,37 @@
+name: Publish Vibe Coding
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Check files
+        run: node check.cjs
+      - name: Package source
+        run: |
+          zip -q -r source.zip docs src README.md .github check.cjs social.cjs browser-test.cjs -x 'docs/source.zip' '*/bin/*' '*/obj/*'
+          mv source.zip docs/source.zip
+      - name: Prepare social links
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: node social.cjs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

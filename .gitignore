@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+test-output/
+playwright-*/
+*.zip
+AGENTS.md
+HANDOFF.md
+pack.ps1
+

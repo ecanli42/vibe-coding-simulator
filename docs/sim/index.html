@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark" data-ide="ide3" class="present">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Coding Simülatörü v5 — Selçuk Üni. Makine Mühendisliği (13. Hafta)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="fvm-v2.css" />
+  <link rel="stylesheet" href="prompt-lab.css" />
+<link rel="stylesheet" href="mobile.css"></head>
+<body>
+  <!-- Üst Bilgi ve Canlı KPI Çubuğu -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../index.html">❮ Ana sayfa</a><a href="../plan/index.html" target="_blank" rel="noopener">Ajan planlayıcı ↗</a><a style="color:inherit" href="../avi/index.html" target="_blank">Hata avı ↗</a><div class="brand-badge">SÜ · MAKİNE MÜH.</div>
+      <div class="brand-text">
+        <h1>Bilgisayar Programlama — 13. Hafta: Vibe Coding Simülatörü <span class="version-tag">v5</span></h1>
+        <p class="subtitle">1B Kararlı Hal Isı İletimi (FVM) &amp; Korelasyon Analizi (C# .NET 9.0) · <span id="playerLabel">Bireysel oyun</span></p>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="ide-pill" id="activeIdePill" title="Aktif IDE ve Model">
+        <span class="ide-dot"></span>
+        <span id="activeIdeLabel">IDE-1: VS Code · Dengeli Model</span>
+      </div>
+    </div>
+
+    <div class="topbar-kpis">
+      <div class="kpi-pill kpi-budget" title="Kalan bütçe (token kotası)">
+        <span class="kpi-label">Bütçe</span>
+        <span class="kpi-value" id="kpiBudget">$0.80</span>
+        <span class="budget-track"><span class="budget-fill" id="budgetFill"></span></span>
+      </div>
+      <div class="kpi-pill" title="Toplam Tahmini Token ve Maliyet">
+        <span class="kpi-label">Maliyet &amp; Token</span>
+        <span class="kpi-value" id="kpiCost">$0.00 · 0k</span>
+      </div>
+      <div class="kpi-pill" title="Toplam Geliştirme Süresi">
+        <span class="kpi-label">Süre</span>
+        <span class="kpi-value" id="kpiTime">0 dk</span>
+      </div>
+      <div class="kpi-pill kpi-risk" title="Risk = Olasılık × Etki">
+        <span class="kpi-label">Risk (P×I)</span>
+        <span class="kpi-value" id="kpiRisk">5 / 100</span>
+      </div>
+      <div class="kpi-pill" title="Kod Kalitesi ve Doğruluk">
+        <span class="kpi-label">Kod Kalitesi</span>
+        <span class="kpi-value" id="kpiQuality">100%</span>
+      </div>
+      <div class="kpi-pill kpi-score" title="Puan = 10·Kalite − 4·Risk − 250·Maliyet − 1.5·Süre + 25·Rozet">
+        <span class="kpi-label">Puan</span>
+        <span class="kpi-value" id="kpiScore">0</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <select class="btn btn-ghost ide-select" id="ideThemeSelect" title="IDE görünümü (T)">
+        <option value="auto">Görünüm: Senaryoya göre</option>
+        <option value="ide1">VS Code</option>
+        <option value="ide2">Antigravity</option>
+        <option value="ide3">Terminal Ajanı</option>
+      </select>
+      <button class="btn btn-ghost" id="btnLeaderboard" type="button" title="Puan tablosu">🏆 Puan Tablosu</button>
+      <button class="btn btn-ghost" id="full">Tam ekran</button><button class="btn btn-ghost" id="btnPresent" type="button" title="Sunum modu (büyük yazı)">⛶ Sunum</button>
+      <button class="btn btn-ghost" id="btnToggleTheme" type="button">Projeksiyon Açık</button>
+      <button class="btn btn-ghost" id="btnHelp" type="button" title="Klavye kısayolları (?)">?</button>
+      <button class="btn btn-ghost" id="btnResetSim" type="button">Yeni Oyun</button>
+    </div>
+  </header>
+
+  <!-- 9 Turluk Yatay İlerleme Çubuğu -->
+  <nav class="stepper" id="turnStepper" aria-label="Simülasyon Turları"></nav>
+
+  <!-- 3 Sütunlu IDE Çalışma Alanı -->
+  <main class="workspace">
+    <!-- Sol Panel: Sandbox Dosya Gezgini & Mini Git Grafiği -->
+    <aside class="panel panel-left">
+      <section class="sidebar-section">
+        <div class="panel-header">
+          <h2>Sandbox Gezgini</h2>
+          <span class="sandbox-tag" id="sandboxPathLabel">Masaüstü\?</span>
+        </div>
+        <div class="file-tree" id="fileTree"></div>
+      </section>
+
+      <section class="sidebar-section git-section">
+        <div class="panel-header">
+          <h2>Git Geçmişi</h2>
+          <span class="branch-badge" id="gitBranchLabel">henüz yok</span>
+        </div>
+        <div class="git-graph" id="gitGraph"></div>
+      </section>
+
+      <section class="sidebar-section events-section">
+        <div class="panel-header">
+          <h2>Olay Kartları</h2>
+          <span class="branch-badge" id="eventsCountLabel">0</span>
+        </div>
+        <div class="event-history" id="eventHistory"></div>
+      </section>
+    </aside>
+
+    <!-- Orta Panel -->
+    <section class="panel panel-center">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="editor" type="button">Editör / Diff</button>
+        <button class="tab-btn" data-tab="terminal" type="button">Terminal &amp; Orkestrasyon</button>
+        <button class="tab-btn" data-tab="fvm" type="button">Canlı 1B FVM</button>
+        <button class="tab-btn" data-tab="prompt" type="button">Prompt Atölyesi</button>
+      </div>
+
+      <!-- Sekme 1: Kod Editörü -->
+      <div class="tab-pane active" id="tab-editor">
+        <div class="editor-toolbar">
+          <span class="editor-filepath" id="editorFilePath">Henüz bir dosya seçilmedi</span>
+          <span class="editor-badge" id="editorFileBadge">Salt Okunur Önizleme</span>
+        </div>
+        <div class="code-container" id="codeViewer"></div>
+      </div>
+
+      <!-- Sekme 2: Terminal & Orkestrasyon -->
+      <div class="tab-pane" id="tab-terminal">
+        <!-- Tur 4: İzin ve Risk = P×I -->
+        <div class="orch-widget hidden" id="widgetRiskMatrix">
+          <div class="widget-header">
+            <h3>Otomatik İzin Politikası &amp; Risk Analizi (Risk = Olasılık × Etki)</h3>
+            <span class="risk-formula-tag">R = P × I</span>
+          </div>
+          <div class="risk-grid" id="riskMatrixContent"></div>
+        </div>
+
+        <!-- Tur 5: Alt Ajan Şeritleri -->
+        <div class="orch-widget hidden" id="widgetSubagents">
+          <div class="widget-header">
+            <h3>Alt Ajan Orkestrasyonu &amp; Token Tüketim Hızı (Burn Rate)</h3>
+            <span class="burn-badge" id="burnRateBadge">1.0× Hız</span>
+          </div>
+          <div class="burn-meter">
+            <span class="burn-meter-label">Anlık tüketim</span>
+            <span class="burn-meter-track"><span class="burn-meter-fill" id="burnMeterFill"></span></span>
+            <span class="burn-meter-value" id="burnMeterValue">0 k token/dk</span>
+          </div>
+          <div class="worker-lanes" id="workerLanes"></div>
+        </div>
+
+        <!-- Tur 7: Git Kaza & Kurtarma -->
+        <div class="orch-widget hidden" id="widgetGitRecovery">
+          <div class="widget-header">
+            <h3>Canlı Git Kurtarma Tatbikatı</h3>
+            <span class="branch-badge">main</span>
+          </div>
+          <p class="widget-desc">
+            Yanlış bir komut veya hatalı prompt sonrası çalışan kod bozulduğunda <code>git restore</code> veya önceki commit'e dönüş saniyeler sürer.
+          </p>
+          <div class="recovery-actions">
+            <button class="btn btn-danger" id="btnSimulateAccident" type="button">1. Kaza Simüle Et (FvmCozucu.cs Bozuldu)</button>
+            <button class="btn btn-success" id="btnGitRestore" type="button" disabled>2. git restore ile Kurtar</button>
+          </div>
+          <div class="recovery-status" id="gitRecoveryStatus"></div>
+        </div>
+
+        <!-- Tur 8: Test Koşucusu -->
+        <div class="orch-widget hidden" id="widgetTests">
+          <div class="widget-header">
+            <h3>Test Koşucusu — <code>dotnet run -- --test</code></h3>
+            <span class="burn-badge" id="testSummaryBadge">Seçim bekleniyor</span>
+          </div>
+          <div class="test-list" id="testList"></div>
+        </div>
+
+        <!-- Tur 9: Bağlam Penceresi -->
+        <div class="orch-widget hidden" id="widgetContext">
+          <div class="widget-header">
+            <h3>Bağlam Penceresi (Context Window) Doluluğu</h3>
+            <span class="burn-badge" id="contextBadge">%0</span>
+          </div>
+          <div class="context-bar" id="contextBar"></div>
+          <div class="context-legend">
+            <span><i class="ctx-dot ctx-system"></i> Sistem + AGENTS.md</span>
+            <span><i class="ctx-dot ctx-history"></i> Sohbet geçmişi</span>
+            <span><i class="ctx-dot ctx-files"></i> Okunan dosyalar</span>
+            <span><i class="ctx-dot ctx-free"></i> Boş</span>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <span>PowerShell / IDE Çıktısı</span>
+            <span class="terminal-hint">Komut günlüğü</span>
+          </div>
+          <pre class="terminal-log" id="terminalLog"></pre>
+        </div>
+      </div>
+
+      <!-- Sekme 3: Canlı 1B FVM (fvm-v2.js) -->
+      <div class="tab-pane" id="tab-fvm">
+        <div id="fvmRoot"></div>
+      </div>
+
+      <!-- Sekme 4: Prompt Atölyesi (prompt-lab.js) -->
+      <div class="tab-pane" id="tab-prompt">
+        <div id="promptLabRoot"></div>
+      </div>
+    </section>
+
+    <!-- Sağ Panel: Yapay Zekâ Asistanı ve Tur Karar Motoru -->
+    <aside class="panel panel-right">
+      <div class="turn-header-box">
+        <div class="turn-meta">
+          <span class="turn-badge" id="turnBadge">TUR 1 / 9</span>
+          <span class="objective-tag" id="objectiveTag">Hedef 1: Sandbox</span>
+        </div>
+        <h2 id="turnTitle">Başlık</h2>
+        <p class="turn-story" id="turnStory"></p>
+      </div>
+
+      <div class="helper-box hidden" id="turnHelperBox"></div>
+
+      <div class="choices-container" id="choicesContainer"></div>
+
+      <!-- Ajan düşünüyor animasyonu -->
+      <div class="thinking-box hidden" id="thinkingBox">
+        <span class="ai-avatar">AI</span>
+        <span id="thinkingText">Ajan düşünüyor</span>
+        <span class="thinking-dots"><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="outcome-box hidden" id="outcomeBox">
+        <div class="outcome-header">
+          <span class="ai-avatar">AI</span>
+          <strong id="outcomeHeading">Ajan Yanıtı</strong>
+          <div class="delta-row" id="outcomeDeltas"></div>
+        </div>
+        <div class="outcome-response" id="outcomeResponse"></div>
+        <div class="takeaway-box" id="outcomeTakeaway"></div>
+
+        <!-- Olay kartı -->
+        <div class="event-slot" id="eventSlot"></div>
+
+        <div class="outcome-actions">
+          <button class="btn btn-ghost" id="btnRetryTurn" type="button">Bu Turda Başka Seçeneği Dene</button>
+          <button class="btn btn-accent hidden" id="btnDrawEvent" type="button">🎴 Olay Kartı Çek</button>
+          <button class="btn btn-primary" id="btnNextTurn" type="button">Sonraki Tura Geç →</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Oyun Kurulum Modalı -->
+  <div class="modal-backdrop hidden" id="setupModal">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <div>
+          <span class="turn-badge">YENİ OYUN</span>
+          <h2>Vibe Coding Simülatörü v5</h2>
+        </div>
+      </div>
+      <p class="modal-lead">9 turda bir mühendislik projesini yapay zekâ ajanlarıyla yöneteceksiniz. Her karar maliyet, süre, risk ve kaliteyi değiştirir. Bütçeniz biterse kota dolar!</p>
+
+      <div class="setup-grid">
+        <label class="setup-field">
+          <span>Oyun modu</span>
+          <select id="setupMode" class="setup-input">
+            <option value="solo">Bireysel</option>
+            <option value="team">Takım yarışması (sırayla oynanır)</option>
+          </select>
+        </label>
+        <label class="setup-field" id="setupTeamField">
+          <span>Takım / oyuncu adı</span>
+          <input id="setupTeamName" class="setup-input" type="text" maxlength="28" placeholder="ör. Takım Kelvin" />
+        </label>
+        <label class="setup-field">
+          <span>Başlangıç bütçesi: <strong id="setupBudgetVal">$0.80</strong></span>
+          <input id="setupBudget" type="range" min="0.4" max="1.6" step="0.1" value="0.8" />
+        </label>
+        <label class="setup-field">
+          <span>Olay kartları</span>
+          <select id="setupEvents" class="setup-input">
+            <option value="manual">Manuel (öğretmen/oyuncu çeker)</option>
+            <option value="auto">Otomatik (%40 olasılıkla her tur)</option>
+            <option value="off">Kapalı</option>
+          </select>
+        </label>
+        <label class="setup-field setup-check">
+          <input id="setupAnim" type="checkbox" checked />
+          <span>Animasyonlar (daktilo yanıt, düşünme süresi)</span>
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnSetupLeaderboard" type="button">🏆 Puan Tablosu</button>
+        <button class="btn btn-primary" id="btnSetupStart" type="button">Oyunu Başlat →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bütçe Aşıldı Modalı -->
+  <div class="modal-backdrop hidden" id="budgetModal">
+    <div class="modal-card modal-narrow budget-card">
+      <div class="modal-header">
+        <div>
+          <span class="turn-badge turn-badge-bad">KOTA DOLDU</span>
+          <h2>Bütçe Aşıldı!</h2>
+        </div>
+      </div>
+      <p class="modal-lead" id="budgetModalText"></p>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnBudgetRetry" type="button">↺ Bu Turu Farklı Seç</button>
+        <button class="btn btn-danger" id="btnBudgetExtra" type="button">Ek Bütçe İste (+$0.50, −150 puan)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Puan Tablosu Modalı -->
+  <div class="modal-backdrop hidden" id="leaderboardModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="turn-badge">SINIF YARIŞMASI</span>
+          <h2>🏆 Puan Tablosu</h2>
+        </div>
+        <button class="btn btn-ghost" id="btnCloseLeaderboard" type="button">Kapat</button>
+      </div>
+      <div class="modal-table-wrap">
+        <table class="audit-table" id="leaderboardTable"></table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger btn-sm" id="btnClearLeaderboard" type="button">Tabloyu Temizle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yardım / Kısayollar Modalı -->
+  <div class="modal-backdrop hidden" id="helpModal">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <div>
+          <span class="turn-badge">SUNUM İPUÇLARI</span>
+          <h2>Klavye Kısayolları</h2>
+        </div>
+        <button class="btn btn-ghost" id="btnCloseHelp" type="button">Kapat</button>
+      </div>
+      <table class="helper-table shortcuts-table">
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>A / B / C seçeneğini seç</td></tr>
+        <tr><td><kbd>→</kbd> veya <kbd>Enter</kbd></td><td>Sonraki tur</td></tr>
+        <tr><td><kbd>←</kbd></td><td>Önceki tur</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Bu turu farklı seçenekle tekrar dene</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Olay kartı çek</td></tr>
+        <tr><td><kbd>D</kbd> / <kbd>K</kbd> / <kbd>F</kbd> / <kbd>P</kbd></td><td>Editör / Terminal / FVM / Prompt Atölyesi sekmesi</td></tr>
+        <tr><td><kbd>T</kbd></td><td>IDE görünümünü değiştir</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Sunum modu (büyük yazı)</td></tr>
+        <tr><td><kbd>Boşluk</kbd></td><td>Daktilo yanıtını hemen tamamla</td></tr>
+        <tr><td><kbd>?</kbd> / <kbd>Esc</kbd></td><td>Bu pencereyi aç / pencereleri kapat</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Final Rapor Modalı -->
+  <div class="modal-backdrop hidden" id="finalModal">
+    <div class="modal-card" id="finalCard">
+      <div class="modal-header">
+        <div>
+          <span class="turn-badge">13. HAFTA ÖZET RAPORU</span>
+          <h2 id="finalProfileTitle">Strateji Profili</h2>
+          <p class="subtitle" id="finalPlayerLine"></p>
+        </div>
+        <button class="btn btn-ghost no-print" id="btnCloseModal" type="button">Kapat</button>
+      </div>
+      <div class="final-score" id="finalScore"></div>
+      <div class="modal-kpis" id="finalKpis"></div>
+      <div class="badge-grid" id="finalBadges"></div>
+      <div class="modal-table-wrap">
+        <table class="audit-table" id="finalAuditTable"></table>
+      </div>
+      <div class="final-takeaways" id="finalTakeaways"></div>
+      <div class="modal-footer no-print">
+        <button class="btn btn-primary" id="card">Sonuç kartını indir · PNG</button><button class="btn btn-ghost" id="btnPrintReport" type="button">🖨 Yazdır / PDF</button>
+        <button class="btn btn-accent" id="btnSaveScore" type="button">🏆 Puan Tablosuna Kaydet</button>
+        <button class="btn btn-accent" id="btnModalOpenFvm" type="button">Canlı FVM'yi İncele</button>
+        <button class="btn btn-primary" id="btnModalRestart" type="button">Yeni Oyun / Sıradaki Takım</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <script src="scenario-data.js"></script>
+  <script src="fvm-v2.js"></script>
+  <script src="prompt-lab.js"></script>
+  <script src="../card.js"></script><script src="app.js"></script>
+</body>
+</html>
+

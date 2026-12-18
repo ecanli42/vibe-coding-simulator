@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe Coding Simülatörü · Selçuk Üniversitesi</title>
+<meta name="description" content="Bir ısı iletimi projesini yapay zekâ ajanlarıyla yönetin. 9 turda maliyet, risk ve doğruluk arasında karar verin.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vibe Coding Simülatörü · 9 turda bir mühendislik projesi">
+<meta property="og:description" content="Yapay zekâya hangi görevleri devredersiniz? Seçimlerinizi tarayıcıda deneyin.">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#081417">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<header><strong><span>❯_</span> Selçuk Üniversitesi</strong>
+<nav><button id="about" data-en="About">Proje hakkında</button><button id="qr">QR</button><a id="lang" href="?lang=en">EN</a></nav></header>
+<main>
+<section>
+<div class="eyebrow" data-en="MECHANICAL ENGINEERING &nbsp; / &nbsp; WEEK 13">MAKİNE MÜHENDİSLİĞİ &nbsp; / &nbsp; 13. HAFTA</div>
+<h1>Vibe Coding<br><em data-en="Simulator">Simülatörü</em></h1>
+<p data-en="Lead an AI team through a heat conduction project. Make nine decisions and see how they affect cost, risk and code quality.">Bir ısı iletimi projesini yapay zekâ ajanlarıyla yönetin. Dokuz kararınızın maliyeti, riski ve kod kalitesini nasıl etkilediğini görün.</p>
+<button class="go" id="play"><span data-en="Start simulation">Simülasyonu başlat</span> →</button>
+<small data-en="10-second guide · No sign-in">10 saniyelik rehber · Üyelik gerekmez</small>
+</section>
+<figure aria-hidden="true">
+<div class="title"><i></i><i></i><i></i><span>thermal-lab / terminal</span></div>
+<div class="console"><b>❯</b> dotnet run --project FVM<br><span data-en="Steady state · 10 cells">Kararlı hâl · 10 hücre</span>
+<svg id="plot" viewBox="0 0 500 256"></svg>
+<div class="ok"><b>✓</b> <span data-en="Energy balance verified">Enerji dengesi sağlandı</span> <b class="cursor">▮</b></div>
+</div></figure>
+</main>
+<footer>
+<a data-path="plan" href="plan/index.html"><b>01 /</b> <span data-en="Agent planner">Ajan planlayıcı</span> ↗</a>
+<a data-path="avi" href="avi/index.html"><b>02 /</b> <span data-en="Bug hunt">Hata avı</span> ↗</a>
+<a href="source.zip" download><b>↓</b> <span data-en="Source code · ZIP">Kaynak kod · ZIP</span></a>
+</footer>
+<dialog id="guide">
+<div class="eyebrow" data-en="QUICK GUIDE">HIZLI REHBER</div>
+<h2 data-en="Your first round">İlk turunuz</h2>
+<ol><li data-en="Read the task and choose a prompt.">Görevi okuyun ve bir komut seçin.</li><li data-en="Check the agent’s reply and the cost.">Ajanın yanıtına ve maliyete bakın.</li><li data-en="Retry or advance to the next round.">Tekrar deneyin veya sonraki tura geçin.</li></ol>
+<progress max="10" value="10"></progress>
+<div class="actions"><button id="pause" data-en="Pause">Duraklat</button><button id="skip" class="go"><span data-en="Start now">Hemen başla</span> · <span id="timer">10</span> s</button></div>
+</dialog>
+<dialog id="info"><form method="dialog"><button aria-label="Close">×</button></form>
+<div class="eyebrow">VIBE CODING / V5</div>
+<h2 data-en="About the project">Proje hakkında</h2>
+<p data-en="A second-year Computer Programming exercise at Selçuk University, Faculty of Technology, Mechanical Engineering.">Selçuk Üniversitesi Teknoloji Fakültesi Makine Mühendisliği Bölümü, 2. sınıf Bilgisayar Programlama dersi için geliştirildi.</p>
+<p data-en="Explore AI permissions, parallel agents, Git and verification through a one-dimensional finite volume model. Costs and responses are simulated. No live AI calls.">Bir boyutlu sonlu hacimler modeliyle ajan izinlerini, paralel çalışmayı, Git’i ve doğrulamayı deneyin. Maliyet ve yanıtlar temsilîdir. Gerçek bir yapay zekâ servisine istek gönderilmez.</p>
+<h3 data-en="Development history">Geliştirme geçmişi</h3>
+<p>V1 · Antigravity<br>V2 · Claude Code<br>V3 · ChatGPT<br>V4 & V5 · Codex</p>
+</dialog>
+<dialog id="share"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2 data-en="Share the simulation">Simülasyonu paylaş</h2><div id="code"></div><p id="address"></p>
+<a id="download" download="vibe-qr.png" data-en="Download QR code">QR kodunu indir</a>
+</dialog>
+<script src="qr.js"></script><script src="home.js"></script>
+</body></html>

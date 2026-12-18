@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent planner · Vibe Coding V5</title>
+<link rel="stylesheet" href="../plan/plan.css"><style>nav{flex-wrap:wrap}@media(max-width:600px){nav{gap:8px}nav a{padding:2px}header .wrap{padding-bottom:8px}}</style>
+</head>
+<body>
+<header><div class="wrap">
+<strong><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 25L11 11L19 25L27 11L33 21M3 31H33" stroke="currentColor" stroke-width="3" fill="none"/></svg> Vibe Coding <small>V5</small></strong>
+<nav><a href="../index.html?lang=en">❮ Home</a><a aria-current="page" href="plan.html">Agent planner</a><a href="index.html" target="_blank" rel="noopener">IDE simulator ↗</a><a href="avi.html" target="_blank" rel="noopener">Bug hunt ↗</a></nav>
+<button id="screen">Full screen</button>
+</div></header>
+<main class="wrap">
+<div class="heading"><div>
+<div class="tag">SELÇUK UNIVERSITY &nbsp; / &nbsp; MECHANICAL ENGINEERING &nbsp; / &nbsp; WEEK 13</div>
+<h1>Agent planner</h1>
+<p>Complete the heat conduction project within the time, budget and risk limits.</p>
+</div>
+<label>Choose a mission<select id="mission"><option>Class deadline</option><option>Tight budget</option><option>Critical data review</option></select></label></div>
+<div class="layout">
+<section>
+<h2>Team settings</h2>
+<label>Lead model<select id="model"><option>Economy</option><option selected>Advanced</option></select></label>
+<fieldset><legend>Reasoning effort</legend>
+<div class="group"><button data-depth="0">Fast</button><button data-depth="1">Balanced</button><button data-depth="2">Deep</button></div></fieldset>
+<fieldset><legend>Worker count</legend>
+<div class="group"><button data-count="0">0</button><button data-count="1">1</button><button data-count="2">2</button><button data-count="3">3</button></div></fieldset>
+<p class="hint">Workers use the economy model. The lead assigns tasks and checks results.</p>
+<label>Permissions<select id="policy"><option>Ask every time</option><option selected>Ask for risky actions</option><option>Allow everything</option></select></label>
+<div id="risk"></div>
+</section>
+<div class="right">
+<section>
+<div class="line"><h2>Plan results</h2><b id="status" role="status"></b></div>
+<div id="stats"></div>
+<div class="line"><h3>Timeline</h3><span id="rate"></span></div>
+<div id="chart"></div>
+<div class="legend"><i></i>Planning<i></i>Coding<i></i>Review and approval</div>
+<p id="tip"></p>
+</section>
+<section>
+<div class="line"><h2>Compare plans</h2><button id="pin">Pin plan</button></div>
+<div id="comparison" aria-live="polite"></div>
+</section>
+</div>
+</div>
+<details><summary>How the estimates work</summary><p>Economy and advanced models process 1,000 and 1,250 tokens per minute at $0.01 and $0.04 per thousand. Planning and review each use 1,000 tokens plus 500 per worker. Coding uses 9,000. Lead effort scales by 1, 1.5 or 2.</p><p>Check points start at one. Advanced adds one and balanced or deep reasoning adds one or two. Approval takes 3, 1 or 0 minutes. Risk equals overwrite probability times 100. All numbers are game assumptions.</p></details>
+<footer><span>Offline simulation · Illustrative values only.</span><button id="print">Print / PDF</button><button class="primary" id="save">Download handoff ↓</button></footer>
+</main>
+<script src="../plan/engine.js"></script><script src="plan.js"></script>
+</body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" class="present" data-ide="ide3" data-theme="dark">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terminal agent · Vibe Coding Simulator</title>
+<link rel="stylesheet" href="../sim/styles.css"><link rel="stylesheet" href="../sim/mobile.css">
+<style>
+main{display:grid;grid-template-columns:1fr 1.3fr;width:min(1300px,100%);margin:0 auto}
+section{padding:22px;min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--accent);line-height:1.8}
+a{color:var(--accent)}.choice-card{margin-top:12px;width:100%}button{font:inherit}
+#reply{margin-top:15px}h1{font-size:23px}
+html.present main{font-size:18px}html.present .choice-card{font-size:17px}
+@media(max-width:850px){main{display:flex;flex-direction:column-reverse}section{padding:14px}}
+</style>
+<header class="topbar"><div class="topbar-left"><a href="../index.html?lang=en">❮ Home</a><strong>❯_ Terminal agent</strong>
+<a href="plan.html" target="_blank" rel="noopener">Agent planner ↗</a><a href="avi.html" target="_blank" rel="noopener">Bug hunt ↗</a></div>
+<div class="topbar-actions"><button class="btn" id="present">Exit presentation</button><button class="btn" id="full">Full screen</button><button class="btn" id="reset">Restart</button></div></header>
+<div class="topbar"><div class="topbar-kpis" id="stats"></div></div>
+<nav class="stepper" id="steps" style="grid-template-columns:repeat(9,1fr)"></nav>
+<main><section><h2>❯_ Session log</h2><pre id="log"></pre><p>Simulated costs and feedback. No commands run on your machine.</p></section>
+<section class="panel-right"><span id="round" class="turn-badge"></span><h1 id="title"></h1>
+<div id="choices"></div><div id="reply" role="status"></div></section></main>
+<script src="../sim/scenario-data.js"></script><script src="../card.js"></script><script src="game.js"></script>
+</html>

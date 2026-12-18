@@ -1,0 +1,181 @@
+/* ==========================================================================
+   FVM Demo v2 — stiller (tüm sınıflar fv- önekli)
+   ========================================================================== */
+#fvmRoot [hidden] { display: none !important; }
+
+.fv-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.fv-controls {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fv-controls h3 { margin: 0; font-size: 15px; }
+.fv-eq { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+.fv-eq-bc { color: var(--accent); font-family: var(--font-mono); font-size: 11px; }
+
+.fv-bc-box { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+.fv-bc-title { font-weight: 600; }
+.fv-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.fv-seg .btn { border-radius: 0; padding: 7px 6px; }
+.fv-seg .btn:first-child { border-radius: 7px 0 0 7px; }
+.fv-seg .btn:last-child { border-radius: 0 7px 7px 0; border-left: 0; }
+.fv-seg .fv-seg-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.fv-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fv-metrics .fv-wide { grid-column: span 2; }
+.fv-metrics .metric-box strong small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.fv-note {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.fv-main {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fv-subtabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.fv-subtab {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fv-subtab:hover { border-color: var(--accent); }
+.fv-subtab-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.fv-pane { display: flex; flex-direction: column; gap: 8px; }
+.fv-legend { font-size: 13px; }
+.fv-sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.fv-sw.sq { border-radius: 2px; }
+.fv-sw-fvm { background: #38bdf8; }
+.fv-sw-ana { background: #22c55e; }
+.fv-sw-exp { background: #f59e0b; }
+.fv-sw-iter { background: #a855f7; }
+.fv-sw-ref { background: repeating-linear-gradient(90deg, var(--text-muted) 0 3px, transparent 3px 6px); border-radius: 0; height: 3px; width: 16px; vertical-align: 3px; }
+.fv-sw-cur { background: transparent; border: 3px solid #f59e0b; box-sizing: border-box; }
+html[data-theme="light"] .fv-sw-fvm { background: #0284c7; }
+
+.fv-svg {
+  width: 100%;
+  height: auto;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-muted);
+}
+.fv-heat-title { font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+/* SVG içerikleri */
+.fv-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
+.fv-grid-v { opacity: 0.45; }
+.fv-axis { stroke: var(--text-muted); stroke-width: 1.5; }
+.fv-tick { fill: var(--text-muted); font-size: 12px; font-family: var(--font-mono); }
+.fv-axlabel { fill: var(--text); font-size: 13px; }
+.fv-line { stroke-width: 2.5; stroke-linejoin: round; }
+.fv-ana { stroke: #22c55e; }
+.fv-fvm { stroke: #38bdf8; stroke-width: 2.2; }
+.fv-dash { stroke-dasharray: 6 4; }
+.fv-faint { opacity: 0.55; }
+.fv-iter { stroke: #a855f7; stroke-width: 3; }
+.fv-dotfvm { fill: #38bdf8; stroke: var(--bg-code); stroke-width: 1; }
+.fv-dotexp { fill: #f59e0b; }
+.fv-dotiter { fill: #a855f7; }
+html[data-theme="light"] .fv-fvm { stroke: #0284c7; }
+html[data-theme="light"] .fv-dotfvm { fill: #0284c7; }
+.fv-tol { stroke: var(--bad); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.fv-tol-lbl { fill: var(--bad); font-size: 12px; font-weight: 600; }
+.fv-mark { stroke: #a855f7; stroke-width: 1.6; }
+.fv-mark-dot { fill: #a855f7; stroke: var(--bg-code); stroke-width: 1.5; }
+.fv-refline { stroke: var(--text); stroke-width: 2; stroke-dasharray: 7 6; opacity: 0.85; }
+.fv-pt-cur { fill: none; stroke: #f59e0b; stroke-width: 3.5; }
+
+/* Isı haritası */
+.fv-cell { stroke: rgba(15, 23, 42, 0.45); stroke-width: 1; }
+.fv-cell:hover { stroke: var(--text); stroke-width: 3; }
+.fv-cell-n { font-size: 13px; font-weight: 700; pointer-events: none; }
+.fv-cell-t { font-size: 11.5px; font-family: var(--font-mono); pointer-events: none; }
+.fv-wall { stroke: var(--text-muted); stroke-width: 1.5; }
+.fv-hatch { stroke: rgba(15, 23, 42, 0.5); stroke-width: 2; }
+.fv-heat-lbl { fill: var(--text); font-size: 14px; font-weight: 700; }
+.fv-heat-sub { fill: var(--text-muted); font-size: 12.5px; }
+.fv-fluid { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.fv-wave { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; opacity: 0.9; animation: fvWave 1.3s linear infinite; }
+@keyframes fvWave { from { transform: translateX(0); } to { transform: translateX(40px); } }
+@media (prefers-reduced-motion: reduce) { .fv-wave { animation: none; } }
+
+/* Yakınsama sekmesi */
+.fv-playbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fv-playbar .btn { font-size: 13px; padding: 7px 12px; }
+.fv-playbar input[type="range"] { flex: 1 1 140px; min-width: 120px; accent-color: var(--accent); }
+.fv-speed { font-size: 12.5px; display: flex; align-items: center; gap: 5px; }
+.fv-speed select {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12.5px;
+}
+.fv-counter {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+/* Ağ bağımsızlığı */
+.fv-grid-info { display: flex; flex-direction: column; gap: 8px; }
+.fv-order {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.fv-explain { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+.fv-explain strong { color: var(--text); }
+
+.fv-table-wrap { max-height: 210px; overflow-y: auto; border-radius: 6px; }
+.fv-table-wrap .fvm-mini-table th { position: sticky; top: 0; z-index: 1; }
+
+@media (max-width: 1000px) {
+  .fv-layout { grid-template-columns: 1fr; }
+}
